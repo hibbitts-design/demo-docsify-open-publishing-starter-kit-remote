@@ -1,7 +1,13 @@
 # Changelog
 
+## [v2.2.1](https://github.com/hibbitts-design/docsify-open-publishing-starter-kit/releases/tag/v2.2.1)
+### 11/30/2026
+
+**Improved:**
+* Embedly cards follow the site's light or dark setting (Light, Auto or Dark), instead of always showing light
+
 ## [v2.2.0](https://github.com/hibbitts-design/docsify-open-publishing-starter-kit/releases/tag/v2.2.0)
-### XX/XX/2026
+### 11/29/2026
 
 **New:**
 * Example guide: the sample pages are now a guide, Open Education Essentials (as in Grav Open Publishing Space), with a cover and a card for each section on its home page, a folder per section and collapsible section groups in the sidebar
@@ -24,6 +30,9 @@
 * The home page has the Use this Template button and Project Info links, and no About This Guide section
 * Section card titles stay out of search results
 * Section 2's opening paragraph is no longer joined to its last learning objective
+
+**Bugfix:**
+* Cards in a list are the same height in each row, even when one has fewer parts (such as no subtitle)
 
 ## [v2.1.1](https://github.com/hibbitts-design/docsify-open-publishing-starter-kit/releases/tag/v2.1.1)
 ### 11/17/2026
