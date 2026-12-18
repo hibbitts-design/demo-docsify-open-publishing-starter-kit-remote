@@ -501,16 +501,17 @@ body:has(.markdown-section:empty) :is(aside.sidebar, button.sidebar-toggle) {
   text-decoration: underline;
 }
 
+/* Banners grow with large text (above 25px, such as 36px for presenting), so a wide page doesn't make them a thin strip */
 .markdown-section .banner-image {
   width: 100%;
-  height: 125px;
+  height: max(125px, 5em);
   object-fit: cover;
   object-position: 50% 50%;
 }
 
 @media (min-width: 576px) {
   .markdown-section .banner-image {
-    height: 250px;
+    height: max(250px, 10em);
   }
 }
 
@@ -522,14 +523,14 @@ body:has(.markdown-section:empty) :is(aside.sidebar, button.sidebar-toggle) {
 
 .markdown-section .banner-tall-image {
   width: 100%;
-  height: 175px;
+  height: max(175px, 7em);
   object-fit: cover;
   object-position: 50% 50%;
 }
 
 @media (min-width: 576px) {
   .markdown-section .banner-tall-image {
-    height: 350px;
+    height: max(350px, 14em);
   }
 }
 
@@ -874,6 +875,76 @@ body:has(.markdown-section:empty) :is(aside.sidebar, button.sidebar-toggle) {
   margin-top: 1rem;
 }
 
+/* Space between a card list and what follows it, such as a heading, the same as between cards */
+.markdown-section :is(.card-list, .card-list-guides, .card-list-courses, .card-list-sections, .card-list-rows) + * {
+  margin-top: 2rem;
+}
+
+/* A heading that is only a link, such as a card title, leaves Docsify's own heading link empty: hide it, so keyboard
+   and screen reader users don't meet a link with no name */
+.markdown-section :is(h1, h2, h3, h4, h5, h6) > a.anchor:has(> span:empty) {
+  display: none;
+}
+
+/* A card title with an icon at the start of its link, such as [:fas fa-rocket: Getting Started](...): the icon sits
+   beside the title in the theme colour. The heading gets a hanging indent, so a long title wraps under its first word,
+   not under the icon. The icon floats, so an underlined title link doesn't underline it */
+.markdown-section :is(.card, .card-rounded) > h2:has(> a:not(.anchor) > :is(i, svg, img):first-child) {
+  padding-left: 1.6em;
+}
+
+.markdown-section :is(.card, .card-rounded) > h2 > a:not(.anchor) > :is(i, svg, img):first-child {
+  float: left;
+  width: 1.6em;
+  margin-left: -1.6em;
+  line-height: inherit; /* the title's line height, not Font Awesome's 1, so the icon centres on the first line */
+  color: var(--theme-color);
+}
+
+/* In a list of one card per row, a short line above an icon title (such as "Section 1") shows just below it */
+.markdown-section .card-list-rows:not(.card-icons-above) > :is(.card, .card-rounded) > p:first-child:not(:has(img)) + h2:has(> a:not(.anchor) > :is(i, svg, img):first-child) {
+  order: -1;
+  padding-bottom: 0.2rem;
+}
+
+.markdown-section .card-list-rows:not(.card-icons-above) > :is(.card, .card-rounded) > p:first-child:not(:has(img)):has(+ h2 > a:not(.anchor) > :is(i, svg, img):first-child) {
+  margin: 0 0 0.5rem;
+}
+
+/* card-icons-above: add to a card list to put each icon on its own line above the title instead, a little larger */
+.markdown-section .card-icons-above :is(.card, .card-rounded) > h2:has(> a:not(.anchor) > :is(i, svg, img):first-child) {
+  padding-left: 0;
+}
+
+.markdown-section .card-icons-above :is(.card, .card-rounded) > h2 > a:not(.anchor) > :is(i, svg, img):first-child {
+  float: none;
+  display: inline-block; /* an inline block a full line wide, so an underlined title doesn't underline the icon */
+  width: 100%;
+  margin: 0 0 0.45em;
+  font-size: 1.2em;
+  line-height: 1;
+}
+
+/* Older sites with the icon before the title link, as in ## :fas fa-rocket: [Getting Started](...): the icon sits on
+   its own line above the title */
+.markdown-section :is(.card, .card-rounded) > h2 > a.anchor:has(:is(i, svg, img)) {
+  display: block;
+  margin-bottom: 0.45em;
+  font-size: 1.2em;
+  line-height: 1;
+  color: var(--theme-color);
+}
+
+/* Card titles: a title on two lines reads as one, and it wraps between words, not mid-word (Docsify lets links break
+   anywhere, for long web addresses) */
+.markdown-section :is(.card, .card-rounded) > h2 {
+  line-height: 1.25;
+}
+
+.markdown-section :is(.card, .card-rounded) > h2 > a:not(.anchor) {
+  word-break: normal;
+}
+
 .markdown-section .card:not(:is(.card-list, .card-list-guides, .card-list-courses, .card-list-sections, .card-list-rows) .card),
 .markdown-section .card-rounded:not(:is(.card-list, .card-list-guides, .card-list-courses, .card-list-sections, .card-list-rows) .card-rounded) {
   margin-top: 2rem;
@@ -988,6 +1059,17 @@ body:has(.markdown-section:empty) :is(aside.sidebar, button.sidebar-toggle) {
   z-index: 2;
 }
 
+/* Any card that is a link shows it while hovered or with keyboard focus: its border takes the theme colour, with a
+   soft shadow (cards that aren't links, such as announcements, stay still) */
+.markdown-section :is(.card, .card-rounded):has(> h2 > a:not(.anchor)) {
+  transition: border-color .15s, box-shadow .15s;
+}
+
+.markdown-section :is(.card, .card-rounded):has(> h2 > a:not(.anchor)):is(:hover, :focus-within) {
+  border-color: var(--theme-color);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .08);
+}
+
 /* Docsify puts an empty anchor link in front of a heading that is itself a link (such as a card title): it is hidden,
    so keyboard and screen reader users meet only the heading's own link (the heading keeps its id for ?id= links) */
 .markdown-section :is(h1, h2, h3, h4, h5, h6) > a.anchor:has(> span:empty:only-child) {
@@ -1043,6 +1125,18 @@ body:has(.markdown-section:empty) :is(aside.sidebar, button.sidebar-toggle) {
   width: auto;
   max-width: 100%;
   object-fit: contain;
+}
+
+/* Plain card titles – card-titles-plain, added to a card list: each card's linked title shows in the heading colour,
+   without an underline (the whole card is still one link), and is underlined while the card is hovered or has
+   keyboard focus */
+.markdown-section .card-titles-plain :is(.card, .card-rounded) > h2 > a:not(.anchor) {
+  color: inherit;
+  text-decoration: none;
+}
+
+.markdown-section .card-titles-plain :is(.card, .card-rounded):is(:hover, :focus-within) > h2 > a:not(.anchor) {
+  text-decoration: underline;
 }
 
 /* Cards in a list line up across each row: the image, title, text and button of every card start level, however long
@@ -1499,4 +1593,184 @@ body:has(.markdown-section > style) .app-nav li:has(> a.site-title) {
    early, so the icon is blank. This is Docsify 5.0.0's icon, with the # written as %23. Remove once Docsify fixes it. */
 .callout.warning {
   --callout-charm-bg: #fcd34d center no-repeat url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="%23a16207" viewBox="0 0 16 16"><path d="M10 14c0 1.1-.9 2-2 2s-2-.9-2-2 .9-2 2-2 2 .9 2 2M10 1.6c0-.4-.2-.7-.4-.9C9.2.3 8.6 0 8 0S6.8.2 6.5.6c-.3.3-.5.6-.5 1v.3l.8 7.7c.1.3.2.5.4.6.2.2.5.3.8.3s.6-.1.8-.2c.2-.2.3-.4.4-.7l.8-7.7z"/></svg>');
+}
+
+/* PATCH: with a cover page, docsify leaves the navbar on the cover, out of view on the home page's content.
+   Once the cover is scrolled past (body.sticky), it moves to the top of the content. Remove once fixed upstream. */
+@property --cover-content-gap {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+body.sticky:has(section.cover.show) .app-nav {
+  top: 100vh; /* the cover's height */
+}
+/* the space above the content, in pixels (.25rem is theme.css's padding below the navbar) */
+body:has(section.cover.show) .markdown-section {
+  --cover-content-gap: calc(var(--navbar-height) + (var(--content-margin-inline) / 2) + .25rem);
+}
+/* links to the first heading, such as Get started, stop above the navbar */
+body:has(section.cover.show) .markdown-section > :first-child {
+  scroll-margin-top: calc(var(--cover-content-gap) - var(--scroll-padding-top, 0px));
+}
+
+/* The styles below were in theme.css. They're here so they still work with the Docsify core theme (corethemestyles),
+   which leaves theme.css out */
+
+/* Secondary and rounded buttons, such as ':class=button-secondary' and ':class=button-rounded'. Their colour is the
+   theme colour, or the link colour while theme.css is loaded (the core theme leaves --link-color empty, so its links
+   take the text colour) */
+:root {
+  --extra-button-color: var(--theme-color);
+}
+
+:root:has(link[href*="theme.css"]) {
+  --extra-button-color: var(--link-color);
+}
+
+.markdown-section .button-secondary {
+  cursor: pointer;
+  color: var(--extra-button-color);
+  height: auto;
+  display: inline-block;
+  padding: 10px;
+  font-family: system-ui, sans-serif;
+  line-height: 1.2rem;
+  background-color: transparent;
+  text-decoration: none;
+  border: 1px solid var(--extra-button-color) !important;
+  border-radius: 0.25rem;
+}
+
+.markdown-section a.button-secondary {
+  cursor: pointer;
+  color: var(--extra-button-color);
+  text-decoration: none !important;
+}
+
+.markdown-section .button-rounded {
+  cursor: pointer;
+  color: #fff;
+  height: auto;
+  display: inline-block;
+  padding: 10px min(20px, 5%) 10px min(20px, 5%);
+  font-family: system-ui, sans-serif;
+  line-height: 1.2rem;
+  background-color: var(--extra-button-color);
+  text-decoration: none;
+  border-radius: 1.2rem;
+}
+
+.markdown-section a.button-rounded {
+  cursor: pointer;
+  color: #fff;
+  text-decoration: none !important;
+}
+
+.markdown-section .button-secondary-rounded {
+  cursor: pointer;
+  color: var(--extra-button-color);
+  height: auto;
+  display: inline-block;
+  padding: 10px min(20px, 5%) 10px min(20px, 5%);
+  font-family: system-ui, sans-serif;
+  line-height: 1.2rem;
+  background-color: transparent;
+  text-decoration: none;
+  border: 1px solid var(--extra-button-color) !important;
+  border-radius: 1.4rem;
+}
+
+.markdown-section a.button-secondary-rounded {
+  cursor: pointer;
+  color: var(--extra-button-color);
+  text-decoration: none !important;
+}
+
+/* Links inside callouts (note, tip and the others): their tinted background is close to the link color, so the link
+   takes on a little of the text color – darker in light mode, lighter in dark mode – to stay readable (WCAG AA) */
+.markdown-section .callout a {
+  color: color-mix(in srgb, var(--link-color) 80%, var(--color-text));
+}
+
+/* The Edit this Page link: its emoji lined up with the text */
+.markdown-section .edit-link {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: bottom;
+}
+
+.markdown-section .edit-link .emoji {
+  margin-right: 2px;
+}
+
+/* CSS generated/assisted by Anthropic Claude AI */
+/* Sticky Previous/Next bar (sticky-pagination=true): fixed to the bottom on phones, as in Grav guides.
+   Not on guide home pages (section cards), phones turned sideways, or while the sidebar is open or typing */
+@media screen and (max-width: 768px) and (min-height: 500px) {
+  html.sticky-pagination:not(:has(.card-list-sections, .card-list-rows)) .docsify-pagination-container:has(.pagination-item) {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 20;
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    margin: 0 !important;
+    background: var(--color-bg, #fff);
+    border-top: 1px solid color-mix(in srgb, var(--color-mono-max) 15%, transparent) !important;
+    padding-bottom: env(safe-area-inset-bottom); /* iPhone home bar */
+  }
+
+  /* Previous always left, Next always right */
+  html.sticky-pagination:not(:has(.card-list-sections, .card-list-rows)) .docsify-pagination-container:has(.pagination-item) .pagination-item {
+    float: none !important;
+    width: auto !important;
+    min-width: 0;
+    margin: 0 !important;
+  }
+
+  html.sticky-pagination:not(:has(.card-list-sections, .card-list-rows)) .docsify-pagination-container:has(.pagination-item) .pagination-item--previous {
+    grid-column: 1;
+    border-right: 1px solid color-mix(in srgb, var(--color-mono-max) 15%, transparent);
+    text-align: left;
+  }
+
+  html.sticky-pagination:not(:has(.card-list-sections, .card-list-rows)) .docsify-pagination-container:has(.pagination-item) .pagination-item--next {
+    grid-column: 2;
+    text-align: right;
+  }
+
+  html.sticky-pagination:not(:has(.card-list-sections, .card-list-rows)) .docsify-pagination-container:has(.pagination-item) .pagination-item a {
+    display: block;
+    box-sizing: border-box;
+    min-height: 3.5rem;
+    padding: 0.5rem 1rem;
+  }
+
+  html.sticky-pagination:not(:has(.card-list-sections, .card-list-rows)) .docsify-pagination-container:has(.pagination-item) .pagination-item-label {
+    font-size: 0.75rem;
+  }
+
+  html.sticky-pagination:not(:has(.card-list-sections, .card-list-rows)) .docsify-pagination-container:has(.pagination-item) .pagination-item-title {
+    font-size: 1rem !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* room for the bar below the page (body padding doesn't reach the page area) */
+  html.sticky-pagination:not(:has(.card-list-sections, .card-list-rows)) .markdown-section:has(.pagination-item) {
+    padding-bottom: calc(2.25rem + 4.25rem + env(safe-area-inset-bottom));
+  }
+
+  /* keep focused links and jump targets above the bar */
+  html.sticky-pagination:not(:has(.card-list-sections, .card-list-rows)):has(.pagination-item) {
+    scroll-padding-bottom: calc(4.25rem + env(safe-area-inset-bottom));
+  }
+
+  html.sticky-pagination:not(:has(.card-list-sections, .card-list-rows)) body:has(aside.sidebar.show) .docsify-pagination-container,
+  html.sticky-pagination:not(:has(.card-list-sections, .card-list-rows)) body:has(input:not([type="checkbox"], [type="radio"], [type="button"], [type="submit"], [type="reset"]):focus, textarea:focus) .docsify-pagination-container {
+    display: none !important;
+  }
 }

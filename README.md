@@ -11,7 +11,7 @@
 
 **Rather skip GitHub Pages?** The same kind of site works with [Docsify-This](https://docsify-this.net), straight from your Markdown files in any public repo – start from its [Guide Site template](https://github.com/hibbitts-design/docsify-this-guide-site). Choose this kit when you want your own web address and full control of styling; a site started with Docsify-This moves to it as it is.
 
-**Want your own sections first?** The [Docsify Site Starter](https://docsify-site-starter.hibbittsdesign.org/) lays out a new guide or textbook with your own title, sections and pages, shows it live as you go, and downloads it as this kit, with your pages in its `docs/` folder.
+**Want your own sections first?** The [Docsify Site Starter](https://docsify-site-starter.hibbittsdesign.org/) lays out a new guide or textbook with your own title, sections and pages, shows it live as you go, and publishes it as this kit to a new GitHub or Codeberg repository right from your browser (or downloads it), with your pages in its `docs/` folder.
 
 Docsify sites draw their pages in the browser, with page addresses after a `#`, so search engines like Google, Bing, or DuckDuckGo index little more than the home page.
 
@@ -127,6 +127,8 @@ Do you use GitLab? You can also use Docsify with [GitLab Pages](https://docsify.
 To remove the “Edit this Page” link on your Docsify site, restore the value of `gitLinkRepoURL` to `''`.
 
 To link each page to its Markdown instead, shown as plain text in the browser, change `var editThisPageLinkTo = 'edit';` to `'markdown'` and the link's text in `editThisPageLinkText`, such as to `'This page as Markdown (.md)'`. Enter your repository's URL as your browser shows it, starting with `https://github.com/` or `https://codeberg.org/`. After a page changes, GitHub can take a few minutes to show its latest Markdown.
+
+To have one link to your repository itself on every page instead, such as for authors to get to its files, change `var editThisPageLinkTo = 'edit';` to `'repo'` and the link's text in `editThisPageLinkText`, such as to 'Guide files on GitHub'. The link shows a folder (📁) in place of the memo (📝).
 
 💻 Locally Editing Your Docsify Site Pages
 ---  
@@ -391,6 +393,8 @@ When the Docsify v5 theme is enabled, to style Blockquotes similarly to the defa
 </div>
 ```
 
+Add `<!-- {docsify-ignore} -->` after a card's title to keep it out of the sidebar's list of page headings.
+
 `card-list`
 
 ```html
@@ -495,6 +499,48 @@ When the Docsify v5 theme is enabled, to style Blockquotes similarly to the defa
  ## [Second Guide](#)
 
  A longer description, trimmed to two lines so the cards stay a similar size.
+
+ </div>
+</div>
+```
+
+`card-titles-plain` (add to any card list to show each title in the text colour, underlined only on hover – the whole card stays one link)
+
+```html
+<div class="card-list card-titles-plain">
+ <div class="card">
+
+ ## [Getting Started](#)
+
+ Set up your first site in a few minutes.
+
+ </div>
+ <div class="card">
+
+ ## [Guides](#)
+
+ Publish your site and update it later.
+
+ </div>
+</div>
+```
+
+`card-icons-above` (add to any card list to put each title's icon on its own line above the title, a little larger – without it, the icon sits beside the title)
+
+```html
+<div class="card-list card-icons-above">
+ <div class="card">
+
+ ## [:fas fa-rocket: Getting Started](#)
+
+ Set up your first site in a few minutes.
+
+ </div>
+ <div class="card">
+
+ ## [:fas fa-book: Guides](#)
+
+ Publish your site and update it later.
 
  </div>
 </div>
