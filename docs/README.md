@@ -18,11 +18,11 @@ https://hibbitts-design.github.io/demo-docsify-open-publishing-starter-kit-remot
 To render the Markdown file **[README.md](https://github.com/hibbitts-design/docsify-open-course-starter-kit/blob/main/README.md)** (the expected default name) as a standalone page with a table of contents the URL would be:  
 https://hibbitts-design.github.io/demo-docsify-open-publishing-starter-kit-remote/?basePath=https://raw.githubusercontent.com/hibbitts-design/docsify-open-course-starter-kit/main/&toc=true
 
-To render the Markdown file **[introduction.md](https://github.com/hibbitts-design/docsify-open-publishing-starter-kit/blob/main/docs/introduction.md)** as a standalone page, the URL would be:  
-https://hibbitts-design.github.io/demo-docsify-open-publishing-starter-kit-remote/?basePath=https://raw.githubusercontent.com/hibbitts-design/docsify-open-publishing-starter-kit/main/docs&homepage=introduction.md
+To render the Markdown file **[introduction.md](https://github.com/hibbitts-design/docsify-this-multiple-page-open-publishing-site/blob/main/introduction.md)** as a standalone page, the URL would be:  
+https://hibbitts-design.github.io/demo-docsify-open-publishing-starter-kit-remote/?basePath=https://raw.githubusercontent.com/hibbitts-design/docsify-this-multiple-page-open-publishing-site/main&homepage=introduction.md
 
-To render the Markdown file **[introduction.md](https://github.com/hibbitts-design/docsify-open-publishing-starter-kit/blob/main/docs/introduction.md)** as a standalone page with a table of contents, the URL would be:  
-https://hibbitts-design.github.io/demo-docsify-open-publishing-starter-kit-remote/?basePath=https://raw.githubusercontent.com/hibbitts-design/docsify-open-publishing-starter-kit/main/docs&homepage=introduction.md&toc=true
+To render the Markdown file **[introduction.md](https://github.com/hibbitts-design/docsify-this-multiple-page-open-publishing-site/blob/main/introduction.md)** as a standalone page with a table of contents, the URL would be:  
+https://hibbitts-design.github.io/demo-docsify-open-publishing-starter-kit-remote/?basePath=https://raw.githubusercontent.com/hibbitts-design/docsify-this-multiple-page-open-publishing-site/main&homepage=introduction.md&toc=true
 
 _TIP: To get the path of a file on GitHub for the **basepath** URL parameter, tap the **Raw** button when viewing the file and then remove the filename. If not a README file, the filename will need to be passed using the **homepage** URL parameter._
 
