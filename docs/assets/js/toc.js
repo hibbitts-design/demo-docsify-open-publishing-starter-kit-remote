@@ -31,7 +31,6 @@ var aTag = function(src) {
   // https://github.com/arendjr/text-clipper
   a.innerHTML = content;
   a.href = link.href;
-  a.onclick = tocClick
 
   // In order to remove this gotta fix the styles.
   a.setAttribute('class', 'anchor');
@@ -39,16 +38,136 @@ var aTag = function(src) {
   return a
 };
 
-var tocClick = function(e) {
-  var divs = document.querySelectorAll('.page_toc .active');
+// Each heading on the page and its link in the table of contents
+var tocItems = [];
 
-  // Remove the previous classes
-  [].forEach.call(divs, function(div) {
-    div.setAttribute('class', 'anchor')
+// The heading whose link was last clicked, and how far the reader has scrolled
+// away from it since
+var clickedHeading = null;
+var scrolledAway = 0;
+var lastScrollY = 0;
+var lastPageHeight = 0;
+
+var getTop = function(heading) {
+  return heading.getBoundingClientRect().top;
+};
+
+var highlightLink = function(currentLink) {
+  tocItems.forEach(function(item) {
+    if (item.link === currentLink) {
+      item.link.classList.add('active');
+      item.link.setAttribute('aria-current', 'location');
+    } else {
+      item.link.classList.remove('active');
+      item.link.removeAttribute('aria-current');
+    }
   });
+};
 
-  // Make sure this is attached to the parent not itself
-  e.currentTarget.setAttribute('class', 'active')
+// Scrolls a long table of contents so the highlighted link can be seen
+var keepLinkInView = function(link) {
+  var toc = document.querySelector('.page_toc');
+  if (!toc) {
+    return;
+  }
+  var tocPosition = toc.getBoundingClientRect();
+  var linkPosition = link.getBoundingClientRect();
+
+  if (linkPosition.top < tocPosition.top) {
+    toc.scrollTop = toc.scrollTop - (tocPosition.top - linkPosition.top);
+  } else if (linkPosition.bottom > tocPosition.bottom) {
+    toc.scrollTop = toc.scrollTop + (linkPosition.bottom - tocPosition.bottom);
+  }
+};
+
+// Highlights the heading that an address links to, if it is on this page
+var highlightHeadingAt = function(address) {
+  tocItems.forEach(function(item) {
+    if (item.link.href === address) {
+      clickedHeading = item.heading;
+      scrolledAway = 0;
+      highlightLink(item.link);
+      keepLinkInView(item.link);
+    }
+  });
+};
+
+// Follows clicks in the table of contents and in the sidebar
+var onClick = function(e) {
+  var clickedLink = e.target.closest('a');
+  if (clickedLink) {
+    highlightHeadingAt(clickedLink.href);
+  }
+};
+
+// Follows links straight to a heading, and the Back and Forward buttons
+var onAddressChange = function() {
+  highlightHeadingAt(window.location.href);
+};
+
+// Highlights the last heading above the middle of the window, like Docsify's
+// sidebar does
+var highlightCurrentHeading = function() {
+  if (tocItems.length === 0) {
+    return;
+  }
+  var pageScroll = document.documentElement.scrollHeight - window.innerHeight;
+
+  // The whole page can be seen, so there is no single heading to highlight
+  if (pageScroll <= 0) {
+    highlightLink(null);
+    return;
+  }
+
+  var middle = window.innerHeight / 2;
+  var currentLink = tocItems[0].link;
+
+  if (window.scrollY >= pageScroll - 2) {
+    // At the end of the page it is always the last heading
+    currentLink = tocItems[tocItems.length - 1].link;
+  } else if (window.scrollY > 0) {
+    tocItems.forEach(function(item) {
+      if (getTop(item.heading) < middle) {
+        currentLink = item.link;
+      }
+    });
+  }
+  highlightLink(currentLink);
+  keepLinkInView(currentLink);
+};
+
+// The page's height changes as images and embeds load, or with the window
+var onPageResize = function() {
+  if (!clickedHeading) {
+    highlightCurrentHeading();
+  }
+};
+
+// Keeps a clicked link highlighted until the reader scrolls away from its heading
+var onScroll = function() {
+  var pageHeight = document.documentElement.scrollHeight;
+  var scrollStep = window.scrollY - lastScrollY;
+
+  // Images and embeds change the page's height as they load, and the browser may
+  // then scroll by itself. That isn't the reader scrolling, so it doesn't count.
+  if (pageHeight !== lastPageHeight) {
+    scrollStep = 0;
+  }
+  lastScrollY = window.scrollY;
+  lastPageHeight = pageHeight;
+
+  if (clickedHeading) {
+    var top = getTop(clickedHeading);
+    var topBefore = top + scrollStep;
+    var movedAway = Math.abs(top) - Math.abs(topBefore); // negative when moving closer
+    scrolledAway = Math.max(0, scrolledAway + movedAway);
+
+    if (scrolledAway < 100) {
+      return;
+    }
+    clickedHeading = null;
+  }
+  highlightCurrentHeading();
 };
 
 var createList = function(wrapper, count) {
@@ -106,7 +225,14 @@ var buildTOC = function(options) {
     .split(',')
     .map(function(h) { return options.scope + ' ' + h.trim(); })
     .join(',');
-  var headers = getHeaders(selector).filter(h => h.id);
+  var headers = getHeaders(selector).filter(function(heading) {
+    // Card titles are links to other pages, not sections of this one
+    var isCardTitle = heading.closest('.card');
+    return heading.id && !isCardTitle;
+  });
+
+  tocItems = [];
+  clickedHeading = null;
 
   headers.reduce(function(prev, curr, index) {
     var currentLevel = getLevel(curr.tagName);
@@ -120,7 +246,9 @@ var buildTOC = function(options) {
 
     var li = document.createElement('li');
 
-    wrapper.appendChild(li).appendChild(aTag(curr));
+    var link = aTag(curr);
+    wrapper.appendChild(li).appendChild(link);
+    tocItems.push({ heading: curr, link: link });
 
     lastLi = li;
 
@@ -159,6 +287,11 @@ function plugin(hook, vm) {
 
     scheduleNavbarHeightUpdate();
     window.addEventListener('resize', scheduleNavbarHeightUpdate);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    document.addEventListener('click', onClick);
+    window.addEventListener('popstate', onAddressChange);
+    window.addEventListener('resize', onPageResize);
+    new ResizeObserver(onPageResize).observe(window.Docsify.dom.find('.markdown-section'));
   });
 
   hook.doneEach(function () {
@@ -173,8 +306,12 @@ function plugin(hook, vm) {
 
   	const toc = buildTOC(userOptions);
 
-    // Just unset it for now.
-    if (!toc.innerHTML) {
+    // A page needs at least three headings, not counting its title, for a table of contents
+    var headingCount = tocItems.length;
+    if (headingCount > 0 && tocItems[0].heading.tagName === 'H1') {
+      headingCount = headingCount - 1;
+    }
+    if (headingCount < 3) {
       nav.innerHTML = null
       return;
     }
@@ -218,25 +355,34 @@ function plugin(hook, vm) {
       tocChild[0].parentNode.removeChild(tocChild[0]);
     }
 
+    // Screen readers use this as the name of the table of contents
+    nav.setAttribute('aria-label', toggle.textContent);
+
     nav.appendChild(container);
+    highlightCurrentHeading();
+    onAddressChange();
   });
 }
 
 // Docsify plugin options
 window.$docsify['toc'] = Object.assign(defaultOptions, window.$docsify['toc']);
 
-// toc-headings URL param always wins, even over a site's own explicit
-// toc.headings config, so it works as a genuine override (matching how
-// toc/toc-narrow/standalone etc. already behave elsewhere in docsify-this).
-tocheadings = getURLParameterByName(['toc-headings','tocHeadings'], null, null, window.location.href, true);
-if (typeof tocheadings === 'string' && tocheadings) {
-  window.$docsify['toc'].headings = tocheadings;
-}
+// Docsify-This can set these options in the page address. Standard Docsify
+// sites don't have this function.
+if (typeof getURLParameterByName === 'function') {
+  // toc-headings URL param always wins, even over a site's own explicit
+  // toc.headings config, so it works as a genuine override (matching how
+  // toc/toc-narrow/standalone etc. already behave elsewhere in docsify-this).
+  var tocheadings = getURLParameterByName(['toc-headings','tocHeadings'], null, null, window.location.href, true);
+  if (typeof tocheadings === 'string' && tocheadings) {
+    window.$docsify['toc'].headings = tocheadings;
+  }
 
-// toc-title URL param always wins, same override behavior as toc-headings above.
-tocTitle = getURLParameterByName(['toc-title','tocTitle'], null, null, window.location.href, true);
-if (typeof tocTitle === 'string' && tocTitle) {
-  window.$docsify['toc'].title = tocTitle;
+  // toc-title URL param always wins, same override behavior as toc-headings above.
+  var tocTitle = getURLParameterByName(['toc-title','tocTitle'], null, null, window.location.href, true);
+  if (typeof tocTitle === 'string' && tocTitle) {
+    window.$docsify['toc'].title = tocTitle;
+  }
 }
 
 window.$docsify.plugins = [].concat(plugin, window.$docsify.plugins);

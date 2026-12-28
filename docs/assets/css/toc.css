@@ -26,10 +26,26 @@
 .content code .token.content {
   display: inline;
 }
-.markdown-section {
+/* A page without a ToC keeps its usual layout, apart from where its text starts (see below) */
+.nav:empty {
+  display: none;
+}
+.content:has(> .nav:empty) {
+  display: block;
+  padding-left: 0;
+  padding-right: 0;
+}
+/* Docsify-This sets --page-max-width when the page address has a width */
+.nav:empty ~ .markdown-section {
+  width: var(--page-max-width, var(--content-max-width));
+}
+
+:where(.nav:not(:empty)) ~ .markdown-section {
   flex: 1 1 0%;
   min-width: 0;
-  margin-left: 20px; /* DOCSIFY v5 */
+  max-width: var(--content-max-width, 840px);
+  /* Spare space goes to the left of the text, up to the ToC's width, to center the text */
+  margin-left: clamp(20px, 100% - var(--content-max-width, 840px) - var(--toc-width, 440px) - 20px, var(--toc-width, 440px) + 20px);
   margin-right: 20px; /* DOCSIFY v5 */
 }
 
@@ -149,6 +165,7 @@ body:has(.app-nav) .page_toc {
     flex: 1 1 100%;
     margin: 0 auto;
     width: 100%;
+    min-width: 0;
   }
   .page_toc p.title {
     display: none;
@@ -184,6 +201,7 @@ body:has(.app-nav) .page_toc {
   }
   .page_toc-panel {
     max-height: 0;
+    visibility: hidden; /* keeps the links out of the keyboard order while closed */
     padding: 0 calc(var(--content-margin-inline, 20px) - 12px) 0 calc(var(--content-margin-inline, 20px) - 22px);
     box-sizing: border-box;
     overflow: hidden;
@@ -191,12 +209,21 @@ body:has(.app-nav) .page_toc {
   }
   .page_toc.open .page_toc-panel {
     max-height: 60vh;
+    visibility: visible;
     overflow-y: auto;
+  }
+  /* Taller links are easier to tap */
+  .page_toc ul li {
+    padding-top: 0;
+  }
+  .page_toc ul a {
+    display: block;
+    padding: 6px 0;
   }
   .page_toc-panel > ul > li:first-child {
     padding-top: 5px;
   }
-  .markdown-section {
+  :where(.nav:not(:empty)) ~ .markdown-section {
     flex: 1 1 100%;
     width: 100%;
     max-width: 100%;
@@ -205,15 +232,51 @@ body:has(.app-nav) .page_toc {
     padding-left: calc(var(--content-margin-inline, 20px) - 12px);
     padding-right: calc(var(--content-margin-inline, 20px) - 12px);
   }
-  body:has(.app-nav) .markdown-section {
+  body:has(.app-nav) :where(.nav:not(:empty)) ~ .markdown-section {
     margin-top: 0;
   }
 }
 
-/*
-.page_toc .active {
-  // border-left: 5px solid;
-  color: var(--link-color, #0374B5);
-  // padding-left: 10px;
+/* Only when there is room for the ToC beside the page */
+@container page-content (width > 980px) {
+  /* With a sidebar, a page without a ToC starts at the same place as a page with one.
+     A page that hides the sidebar (with its own <style>) stays centered. */
+  body:has(.sidebar) .nav:empty ~ .markdown-section:not(:has(> style)) {
+    max-width: calc(100% - 64px);
+    margin-left: clamp(32px, 100% - var(--content-max-width, 840px) - var(--toc-width, 440px) - 32px, max(var(--toc-width, 440px) + 32px, 50% - var(--content-max-width, 840px) / 2));
+  }
+  /* Slightly smaller on sites with a sidebar, open or closed */
+  body:has(.sidebar) .page_toc {
+    font-size: 0.9em;
+  }
+  /* The heading being read. Mixing in the text color keeps it readable in dark mode. */
+  .page_toc ul a {
+    display: block;
+  }
+  /* Docsify's own themes leave --link-color empty. The highlighted link then takes this color. */
+  .page_toc ul li:has(> a.active) {
+    color: color-mix(in srgb, var(--theme-color, #0374B5) 65%, var(--color-mono-max, black));
+  }
+  .page_toc ul a.active {
+    position: relative;
+    color: color-mix(in srgb, var(--link-color, #0374B5) 65%, var(--color-mono-max, black));
+  }
+  .page_toc ul a.active::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -15px;
+    border-left: 2px solid;
+  }
+  /* Indented headings: 10px more per level, to stay beside the ToC's own line */
+  .page_toc ul ul a.active::before {
+    left: -25px;
+  }
+  .page_toc ul ul ul a.active::before {
+    left: -35px;
+  }
+  .page_toc ul ul ul ul a.active::before {
+    left: -45px;
+  }
 }
-*/

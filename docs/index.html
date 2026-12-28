@@ -64,7 +64,7 @@
     // Set standalone to true to permanently hide the Sidebar and Navbar
     var standalone = !(getURLParameterByName('sidebar'));
 
-    // Set ToC to true to permanently show page Table of Contents (Sidebar and Navbar must also be hidden)
+    // Set ToC to true to permanently show page Table of Contents
     var ToC = false;
 
     // Set navbar to true to permanently override the hiding of the Navbar when standalone is true
@@ -242,6 +242,26 @@
       // CUSTOM PLUGINS
       // -----------------------------------------------------------------
       plugins: [
+        // A link to a heading that isn't listed in the sidebar (such as with subMaxLevel: 0) leaves the sidebar with no
+        // page highlighted. This highlights the page being read instead.
+        function (hook) {
+          function highlightCurrentPage() {
+            const currentPage = document.querySelector('.sidebar-nav li[aria-current="page"]');
+            const highlighted = document.querySelector('.sidebar-nav li.active');
+            if (!currentPage || currentPage.contains(highlighted)) {
+              return;
+            }
+            if (highlighted) {
+              highlighted.classList.remove('active');
+            }
+            currentPage.classList.add('active');
+          }
+          hook.doneEach(function () {
+            // Docsify sets its own highlight first
+            setTimeout(highlightCurrentPage, 0);
+          });
+        },
+
 
         function (hook, vm) {
 
@@ -539,7 +559,7 @@
   <script src="assets/js/docsify-footer.min.js"></script>
 
   <!-- Pagination Plugin -->
-  <!-- https://cdn.jsdelivr.net/npm/docsify-pagination@2.10.1/dist/docsify-pagination.min.js -->
+  <!-- https://cdn.jsdelivr.net/npm/docsify-pagination@2.10.2/dist/docsify-pagination.min.js -->
   <script src="assets/js/docsify-pagination.min.js"></script>
 
   <!-- Hide the page while Previous/Next loads (no flash of the new page before it scrolls to the top) -->
